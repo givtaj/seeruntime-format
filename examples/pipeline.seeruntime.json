@@ -1,0 +1,44 @@
+{
+  "format": "seeruntime-model",
+  "schemaVersion": 1,
+  "mode": "scenario",
+  "model": {
+    "id": "pipeline-package",
+    "title": "Pipeline",
+    "subtitle": "Authored queue and worker example",
+    "context": "SIMULATION",
+    "legend": [{ "title": "Work", "color": "#b4f5cf" }],
+    "topology": {
+      "nodes": [
+        { "id": "inbox", "title": "Inbox", "primitive": "queue", "slots": 3, "position": [-4, 0], "color": "#b7a4fa" },
+        { "id": "workers", "title": "Workers", "primitive": "slots", "slots": 3, "position": [0, 0], "color": "#eab780" },
+        { "id": "outbox", "title": "Outbox", "primitive": "queue", "slots": 3, "position": [4, 0], "color": "#b4f5cf" }
+      ],
+      "links": [
+        { "id": "dispatch", "from": "inbox", "to": "workers", "raised": true },
+        { "id": "deliver", "from": "workers", "to": "outbox", "raised": true }
+      ],
+      "camera": { "position": [8, 16, 18], "target": [0, 0, 0], "span": 15, "minHeight": 9 }
+    },
+    "scenarios": {
+      "delivery": {
+        "title": "Delivery",
+        "events": [
+          { "id": "queued", "label": "Queued", "duration": 2, "color": "#b7a4fa",
+            "visual": { "nodes": { "inbox": { "active": true, "occupancy": 2 } }, "beacon": "inbox" } },
+          { "id": "work", "label": "Work", "duration": 3, "color": "#eab780",
+            "visual": { "nodes": { "inbox": { "occupancy": 1 }, "workers": { "active": true, "activeSlots": [0, 2] } }, "transfer": { "from": "inbox", "to": "workers", "raised": true } } },
+          { "id": "delivered", "label": "Delivered", "duration": 2, "color": "#b4f5cf",
+            "visual": { "nodes": { "outbox": { "active": true, "occupancy": 1 } }, "transfer": { "from": "workers", "to": "outbox", "raised": true } } }
+        ]
+      }
+    }
+  },
+  "guide": {
+    "summary": "A small authored delivery sequence using the existing queue and slots primitives.",
+    "assumptions": ["Declared: three fixed-capacity nodes and two directed links.", "Inferred: the sequence and durations are teaching choices, not a live trace or measured performance."],
+    "scenarios": { "delivery": { "summary": "Inspect queued work, parallel workers and delivery.", "notes": ["Each event is a complete snapshot. Nodes absent from that event return to idle.", "Two workers are highlighted together; the illustration does not implement real scheduling."] } },
+    "references": [{ "label": "Original extension example", "path": "dist/examples/minimal-model.js" }]
+  },
+  "provenance": { "kind": "manual", "files": ["dist/examples/minimal-model.js"] }
+}

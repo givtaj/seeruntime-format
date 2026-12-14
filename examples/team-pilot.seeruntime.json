@@ -1,0 +1,66 @@
+{
+  "format": "seeruntime-model",
+  "schemaVersion": 1,
+  "mode": "scenario",
+  "model": {
+    "id": "synthetic-team-pilot",
+    "title": "Synthetic team pilot",
+    "subtitle": "Fictional document processing service",
+    "context": "SYNTHETIC EXAMPLE",
+    "legend": [
+      { "title": "Request", "color": "#b7a4fa" },
+      { "title": "Processing", "color": "#eab780" },
+      { "title": "Stored", "color": "#b4f5cf" }
+    ],
+    "topology": {
+      "nodes": [
+        { "id": "client", "title": "Client", "primitive": "block", "position": [-6, 0], "color": "#b7a4fa" },
+        { "id": "api", "title": "API", "primitive": "block", "position": [-3, 0], "color": "#b7a4fa" },
+        { "id": "queue", "title": "Job queue", "primitive": "queue", "slots": 3, "position": [0, 0], "color": "#eab780" },
+        { "id": "worker", "title": "Worker", "primitive": "slots", "slots": 2, "position": [3, 0], "color": "#eab780" },
+        { "id": "store", "title": "Documents", "primitive": "layers", "position": [6, 0], "color": "#b4f5cf" }
+      ],
+      "links": [
+        { "id": "submit", "from": "client", "to": "api", "raised": true },
+        { "id": "enqueue", "from": "api", "to": "queue", "raised": true },
+        { "id": "consume", "from": "queue", "to": "worker", "raised": true },
+        { "id": "persist", "from": "worker", "to": "store", "raised": true }
+      ],
+      "camera": { "position": [8, 18, 21], "target": [0, 0, 0], "span": 19, "minHeight": 10 }
+    },
+    "scenarios": {
+      "document": {
+        "title": "Process document",
+        "events": [
+          { "id": "requested", "label": "Submitted", "duration": 2, "color": "#b7a4fa",
+            "visual": { "nodes": { "client": { "active": true }, "api": { "active": true }, "queue": { "occupancy": 0 }, "worker": { "activeSlots": [] }, "store": { "active": false } }, "transfer": { "from": "client", "to": "api", "raised": true } } },
+          { "id": "queued", "label": "Queued", "duration": 2, "color": "#eab780",
+            "visual": { "nodes": { "client": { "active": false }, "api": { "active": false }, "queue": { "active": true, "occupancy": 1 }, "worker": { "activeSlots": [] }, "store": { "active": false } }, "transfer": { "from": "api", "to": "queue", "raised": true } } },
+          { "id": "processing", "label": "Processing", "duration": 3, "color": "#eab780",
+            "visual": { "nodes": { "client": { "active": false }, "api": { "active": false }, "queue": { "occupancy": 0 }, "worker": { "active": true, "activeSlots": [0] }, "store": { "active": false } }, "transfer": { "from": "queue", "to": "worker", "raised": true } } },
+          { "id": "stored", "label": "Stored", "duration": 2, "color": "#b4f5cf",
+            "visual": { "nodes": { "client": { "active": false }, "api": { "active": false }, "queue": { "occupancy": 0 }, "worker": { "activeSlots": [] }, "store": { "active": true } }, "transfer": { "from": "worker", "to": "store", "raised": true } } }
+        ]
+      }
+    }
+  },
+  "guide": {
+    "summary": "A fictional document service for rehearsing import, playback and exact-revision team sharing. This package contains no WBF architecture, source code, account data or business claims.",
+    "assumptions": [
+      "Declared: this is a manual synthetic example, not an approved company system or observed execution.",
+      "Declared: an API places one fictional document job on a queue; a worker processes it and stores the result.",
+      "Inferred: component choices, ordering and teaching durations are invented for the rehearsal. Retries, failure recovery, validation and authentication are outside this example."
+    ],
+    "scenarios": {
+      "document": {
+        "summary": "Follow one fictional document across the request, queue and worker boundaries.",
+        "notes": [
+          "The API and background worker are separate components. The queue represents their handoff, not a claim about a particular queue product.",
+          "Each event is a complete visual snapshot. Seeking back to Queued restores one pending job and no active worker.",
+          "Use this only to rehearse the product workflow. A real pilot requires separately approved source material and an accuracy review."
+        ]
+      }
+    }
+  },
+  "provenance": { "kind": "manual" }
+}

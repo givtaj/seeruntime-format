@@ -1,0 +1,28 @@
+{
+  "format": "seeruntime-model",
+  "schemaVersion": 1,
+  "mode": "architecture",
+  "model": {
+    "id": "service-map",
+    "title": "Service map",
+    "subtitle": "Static architecture example",
+    "context": "ARCHITECTURE",
+    "topology": {
+      "nodes": [
+        { "id": "client", "title": "Client", "primitive": "block", "position": [-4, 0], "color": "#b7a4fa" },
+        { "id": "service", "title": "Service", "primitive": "block", "position": [0, 0], "color": "#eab780" },
+        { "id": "store", "title": "Store", "primitive": "layers", "position": [4, 0], "color": "#b4f5cf" }
+      ],
+      "links": [
+        { "id": "request", "from": "client", "to": "service", "raised": true },
+        { "id": "storage", "from": "service", "to": "store", "raised": true }
+      ],
+      "camera": { "position": [8, 16, 18], "target": [0, 0, 0], "span": 15, "minHeight": 9 }
+    }
+  },
+  "guide": {
+    "summary": "An authored three-component architecture. Links show declared relationships, not observed traffic or a sequence of execution.",
+    "assumptions": ["Declared: the example has a client, service and store.", "Inferred: no behavior is inferred from these relationships; playback is unavailable."]
+  },
+  "provenance": { "kind": "manual" }
+}
