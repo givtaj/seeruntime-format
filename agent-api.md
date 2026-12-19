@@ -1,6 +1,6 @@
 # Scoped model updates
 
-Use this API to read, validate and update existing SeeRunTime models in the projects explicitly selected for your credential. A person first imports the model and assigns its hosted project in Library. An authored `projectId` inside a package does not grant project access.
+Use this API to read, validate and update existing SeeRunTime models in the projects explicitly selected for your credential. A person first imports the model in Library (choosing the file or pasting its JSON under **Import file**) and assigns its hosted project. An authored `projectId` inside a package does not grant project access.
 
 ## Get access
 

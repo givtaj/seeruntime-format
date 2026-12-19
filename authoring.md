@@ -55,9 +55,22 @@ NODE
 
 The shorter `scripts/validate-model.mjs` command below validates v1 only. Native validation does not need an account or upload. A public schema file separate from the authoritative native module is not provided.
 
+## Check a file in the browser
+
+You do not need a SeeRunTime checkout to check a file. Open **Library → Import file**, then choose the file or paste its JSON into **Or paste model JSON** and press **Check**. Library runs the same validator as the server, in the page, and lists each problem with its JSON path (up to 12 at a time). A valid file shows its title and **Preview**. Nothing is uploaded until you press **Save**.
+
+An agent that drives a browser can use the paste box instead of the system file picker. It can also call the validator directly from the SeeRunTime page:
+
+```js
+const { parseLibraryPackage } = await import("/core/library-package.js");
+const result = parseLibraryPackage(jsonText); // { ok, kind, errors: [{ path, code, message }] }
+```
+
+This runs locally in the page and sends nothing.
+
 ## Save and update a native model
 
-1. Select the intended Personal or team workspace. Import the file, inspect its diagram and notes, and check every assumption. File selection/preview stays local; **Save** uploads to the displayed workspace.
+1. Select the intended Personal or team workspace. Import the file (or paste its JSON), inspect its diagram and notes, and check every assumption. File selection/preview stays local; **Save** uploads to the displayed workspace.
 2. Reopen the saved model and use **History** or its exact-revision link to share with current workspace members. A link does not grant membership.
 3. For a later change, export the revision you intend to update and give that file to your agent with the approved changes. Choose the saved model's **Update**, select the candidate and inspect it before saving. Importing normally or choosing **Save as new** creates another logical model.
 4. If someone saved a newer revision, retain your candidate and use **Review latest**. Reconcile the changes explicitly before retrying, or choose **Save as new**. An update never silently replaces historical revisions. **Restore** appends a copy of an earlier revision.
@@ -73,7 +86,7 @@ Choose only code, README files and Markdown documentation you are authorized to 
 >
 > Prefer `mode: "architecture"` when the evidence establishes components and relationships but does not establish an execution order. Architecture packages omit `model.scenarios` and `guide.scenarios`; do not invent playback events. Use `mode: "scenario"` only for a clearly identified authored example. Every event contains a complete visual snapshot: omitted nodes or fields reset to idle, never inherit the previous event.
 >
-> Use short node and event labels. Explain assumptions in `guide.summary`, `guide.assumptions`, and optional per-scenario notes. Prefix evidence statements with `Declared:` when directly supported by an approved source and `Inferred:` for your teaching choices or interpretation. State uncertainty and missing evidence. Do not claim a live trace, measured timings, observed traffic, tested performance or ownership. Durations are teaching seconds.
+> Use short node and event labels. Give each event an optional `caption`: one plain sentence saying what happens at that step and why, written for a newcomer. Add `facts` only for values your evidence or authored example supports, as short text labels and values, and keep the same labels across a scenario so changes stand out. Explain assumptions in `guide.summary`, `guide.assumptions`, and optional per-scenario notes. Prefix evidence statements with `Declared:` when directly supported by an approved source and `Inferred:` for your teaching choices or interpretation. State uncertainty and missing evidence. Do not claim a live trace, measured timings, observed traffic, tested performance or ownership. Durations are teaching seconds.
 >
 > Set `provenance.kind` to `manual`, `documentation` or `code`, matching the material used. Add a revision only if known and approved; use repository-relative file paths, never machine paths. Source references need a label and a relative path or safe public HTTPS URL. References are evidence labels, not imports. Include no private identifiers, account IDs, tokens or personal contact information.
 >
@@ -104,22 +117,23 @@ Choose only code, README files and Markdown documentation you are authorized to 
 }
 ```
 
-Use only the named fields. In particular, v1 has no `state`, `owner`, custom extensions, executable expressions, textures or remote model dependencies. `guide.scenarios` maps an existing scenario ID to `{ "summary": "...", "notes": ["..."] }`. `guide.references` holds `{ "label": "...", "path": "docs/example.md" }` or `{ "label": "...", "url": "https://example.com/docs" }`; both path and URL may be supplied. Notes and labels are plain text, not rendered HTML or Markdown.
+Use only the named fields. In particular, v1 has no `state`, `owner`, custom extensions, executable expressions, textures or remote model dependencies. `guide.scenarios` maps an existing scenario ID to `{ "summary": "...", "notes": ["..."] }`. `guide.references` holds `{ "label": "...", "path": "docs/example.md" }` or `{ "label": "...", "url": "https://example.com/docs" }`; both path and URL may be supplied. Notes and labels are plain text, not rendered HTML or Markdown. Link labels and node details must fit on one line: no tabs or line breaks.
 
 ## Visual vocabulary
 
 - Primitives: `block`, `stack`, `blocks`, `queue`, `slots`, `layers`, `phase`.
-- Nodes need `id`, `title`, `primitive`, `position: [x, z]` and `color`. `queue` and `slots` also require a capacity of 1–16; other primitives do not accept `slots`.
-- Links need a unique `id` and distinct existing `from`/`to` nodes. They are directed. Transfers must follow a declared link.
+- Nodes need `id`, `title`, `primitive`, `position: [x, z]` and `color`. `queue` and `slots` also require a capacity of 1–16; other primitives do not accept `slots`. Optional `detail` is one line of up to 80 characters ("Validates orders and writes them in one transaction"). It is not drawn in the scene: a dot on the node's label shows it has detail, and selecting the label shows it. Library's Notes view lists all details.
+- Links need a unique `id` and distinct existing `from`/`to` nodes. Optional `label` is a few words of up to 32 characters ("POST /orders", "SQL insert") drawn beside the link on wider screens. Labels that cannot sit near their link, and all labels on narrow screens, are hidden, so keep the meaning in titles and notes too. They are directed. A transfer follows a declared link in its drawn direction, or travels back along it as a reply (below); you do not need a second link to show a response.
 - Each scenario needs a title and nonempty events. Each event needs `id`, `label`, `duration`, `color` and `visual: { "nodes": {} }`.
 - All primitives support the boolean `active` state. `queue` supports integer `occupancy` up to its capacity; `slots` supports unique zero-based `activeSlots`; `stack` supports boolean `executing`; `phase` supports boolean `queued`.
-- `visual.cursor` and `visual.beacon` name existing nodes. Optional `visual.transfer` is `{ "from": "a", "to": "b", "raised": true }`. Do not use a transfer to imply an operation unsupported by your evidence.
+- Events may add `caption`, one sentence of up to 240 characters shown under the scene for that step, and `facts`, up to eight `{ "label": "Queue", "value": "2" }` pairs. Labels are up to 32 characters and unique within an event; values are text up to 48 characters. Studio highlights a fact whose value differs from the previous event's fact with the same label, so reuse labels across a scenario. Captions and facts are plain text and must not claim measured or observed behavior.
+- `visual.cursor` and `visual.beacon` name existing nodes. Optional `visual.transfer` is `{ "from": "a", "to": "b", "raised": true }` and needs a link `a → b`. To show a reply moving back along that same link, write `{ "from": "b", "to": "a", "reply": true }`: `from`/`to` are always the direction of travel, and `reply` says the link was drawn the other way. A reply follows its link's own curve, so it does not accept `raised`. Do not use a transfer to imply an operation unsupported by your evidence.
 
 ## Limits and validation
 
-Maximum file size: **131,072 UTF-8 bytes**, including whitespace. A package contains at most 32 nodes, 64 links, 12 scenarios and **120 events across all scenarios**. It can also contain at most 16 groups, 16 boundaries, 12 legend items, 32 assumptions, 32 notes per scenario, 32 references and 64 provenance file paths. Workspace storage permits at most 20 models; that quota is enforced by the account service, not by a file alone.
+Maximum file size: **131,072 UTF-8 bytes**, including whitespace. A package contains at most 32 nodes, 64 links, 12 scenarios and **120 events across all scenarios**. It can also contain at most 16 groups, 16 boundaries, 12 legend items, 32 assumptions, 32 notes per scenario, 32 references and 64 provenance file paths. A Personal workspace holds at most 20 saved models and a team workspace at most 50; the account service enforces these quotas, not the file. Library shows the limit for the selected workspace once it has loaded.
 
-IDs use lowercase ASCII letters, digits, `_` and `-`, start with a letter and are at most 64 characters. Labels are bounded: node/group/boundary/legend titles 64, model/scenario/event titles 80, subtitles 160, context 40, summaries 2,000 and individual notes/assumptions 1,000 characters. Colors are exactly `#RRGGBB`. Geometry uses finite coordinates from -100 to 100, group/boundary dimensions 0.25–100 and camera span/minimum height 1–100. Event durations are 0.1–60 teaching seconds. Unknown and reserved properties, controls and bidi overrides are rejected; JSON depth is limited to 16.
+IDs use lowercase ASCII letters, digits, `_` and `-`, start with a letter and are at most 64 characters. Labels are bounded: link labels 32, node details 80, node/group/boundary/legend titles 64, model/scenario/event titles 80, subtitles 160, context 40, summaries 2,000 and individual notes/assumptions 1,000 characters. Colors are exactly `#RRGGBB`. Geometry uses finite coordinates from -100 to 100, group/boundary dimensions 0.25–100 and camera span/minimum height 1–100. Event durations are 0.1–60 teaching seconds. Unknown and reserved properties, controls and bidi overrides are rejected; JSON depth is limited to 16.
 
 References allow repository-relative ASCII paths without traversal, absolute paths, spaces, URL syntax or percent escapes. URLs must use HTTPS and a public DNS hostname without credentials or a port; localhost, local/internal/test/invalid hosts and IP-address literals are rejected. References are never fetched by validation.
 

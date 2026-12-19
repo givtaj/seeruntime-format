@@ -15,6 +15,9 @@ const freeze = (value) => {
   return value;
 };
 const str = (maxLength, minLength = 1) => ({ type: "string", minLength, maxLength, pattern: textPattern });
+// Text drawn on one line: also no tab, line or paragraph separators.
+const lineText = (maxLength) => ({ type: "string", minLength: 1, maxLength,
+  pattern: "^(?=[\\s\\S]*\\S)[^\\u0000-\\u001f\\u007f\\u0085\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*(?![\\s\\S])" });
 const id = { type: "string", pattern: idPattern, minLength: 1, maxLength: 64 };
 const color = { type: "string", pattern: "^#[0-9a-fA-F]{6}(?![\\s\\S])" };
 const bool = { type: "boolean" };
@@ -26,13 +29,14 @@ const map = (values, maxProperties, minProperties = 0) => ({ type: "object", pro
 const nodeState = obj({
   active: bool, occupancy: num(0, 16, true), activeSlots: arr(num(0, 15, true), 16, 0, true), executing: bool, queued: bool,
 }, []);
-const transfer = obj({ from: id, to: id, raised: bool }, ["from", "to"]);
+// `reply: true` moves from `from` to `to` back along a declared `to -> from` link.
+const transfer = obj({ from: id, to: id, raised: bool, reply: bool }, ["from", "to"]);
 const visual = obj({ nodes: map(nodeState, 32), cursor: id, beacon: id, transfer }, ["nodes"]);
 const node = obj({ id, title: str(64), primitive: { enum: ["block", "stack", "blocks", "queue", "slots", "layers", "phase"] },
-  slots: num(1, 16, true), position: point(2), color }, ["id", "title", "primitive", "position", "color"]);
+  slots: num(1, 16, true), position: point(2), color, detail: lineText(80) }, ["id", "title", "primitive", "position", "color"]);
 node.allOf = [{ if: { properties: { primitive: { enum: ["queue", "slots"] } } },
   then: { required: ["slots"] }, else: { not: { required: ["slots"] } } }];
-const link = obj({ id, from: id, to: id, raised: bool, color, opacity: num(0, 1) }, ["id", "from", "to"]);
+const link = obj({ id, from: id, to: id, raised: bool, color, opacity: num(0, 1), label: lineText(32) }, ["id", "from", "to"]);
 const group = obj({ id, title: str(64), position: point(2), size: point(2, true), labelPosition: point(3),
   nodes: arr(id, 32, 1, true), color }, ["id", "title", "position", "size", "nodes"]);
 const boundary = obj({ title: str(64), position: point(2), size: point(2, true), labelPosition: point(3), hideLabelOnNarrow: bool },
@@ -40,7 +44,10 @@ const boundary = obj({ title: str(64), position: point(2), size: point(2, true),
 const camera = obj({ position: point(3), target: point(3), span: num(1, 100), minHeight: num(1, 100) }, []);
 const topology = obj({ nodes: arr(node, 32, 1), links: arr(link, 64), groups: arr(group, 16),
   boundaries: arr(boundary, 16), camera }, ["nodes", "links"]);
-const event = obj({ id, label: str(80), duration: num(0.1, 60), color, visual });
+// Optional step caption: one teaching sentence and up to eight short labelled values.
+const fact = obj({ label: str(32), value: str(48) });
+const event = obj({ id, label: str(80), duration: num(0.1, 60), color, visual, caption: str(240), facts: arr(fact, 8) },
+  ["id", "label", "duration", "color", "visual"]);
 const scenario = obj({ title: str(80), events: arr(event, 120, 1) });
 const model = obj({ id, title: str(80), subtitle: str(160), heading: str(80), context: str(40),
   legend: arr(obj({ title: str(64), color }), 12), topology, scenarios: map(scenario, 12, 1) }, ["id", "title", "topology"]);
@@ -199,6 +206,11 @@ function checkReferences(envelope, errors) {
     total += scenario.events.length;
     unique(scenario.events, path);
     scenario.events.forEach((event, i) => {
+      const labels = new Set();
+      event.facts?.forEach((fact, j) => {
+        if (labels.has(fact.label)) add(`${path}/${i}/facts/${j}/label`, "duplicate", "Fact labels must be unique within an event");
+        labels.add(fact.label);
+      });
       const at = `${path}/${i}/visual`, visual = event.visual;
       for (const [id, state] of Object.entries(visual.nodes)) {
         const node = nodes.get(id), statePath = `${at}/nodes/${id}`;
@@ -213,9 +225,14 @@ function checkReferences(envelope, errors) {
       for (const key of ["cursor", "beacon"]) if (visual[key] && !nodes.has(visual[key]))
         add(`${at}/${key}`, "reference", "Visual node reference does not exist");
       if (visual.transfer) {
+        const { from, to, reply, raised } = visual.transfer;
         endpoints(visual.transfer, `${at}/transfer`);
-        if (!topology.links.some((link) => link.from === visual.transfer.from && link.to === visual.transfer.to))
-          add(`${at}/transfer`, "reference", "Transfer requires a declared directed link");
+        if (reply) {
+          if (raised !== undefined) add(`${at}/transfer/raised`, "reply", "A reply follows its link's own curve; remove raised");
+          if (!topology.links.some((link) => link.from === to && link.to === from))
+            add(`${at}/transfer`, "reference", "Reply requires a declared link from its target to its source (to -> from)");
+        } else if (!topology.links.some((link) => link.from === from && link.to === to))
+          add(`${at}/transfer`, "reference", "Transfer requires a declared link from -> to; to move back along a link, set reply: true");
       }
     });
   }
