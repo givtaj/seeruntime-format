@@ -1,6 +1,6 @@
 # SeeRunTime model format kit
 
-Generated from SeeRunTime 0.4.0. Do not edit here; changes are made in the SeeRunTime source and published automatically.
+Generated from SeeRunTime 0.5.0. Do not edit here; changes are made in the SeeRunTime source and published automatically.
 
 This folder holds everything an agent or person needs to write a SeeRunTime model file without reaching seeruntime.com:
 
