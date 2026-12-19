@@ -10,9 +10,15 @@ Start with [Pipeline](./examples/pipeline.seeruntime.json) for playback or [Serv
 
 Open [Sketch a request](./#sketch) from Studio to draw one simulated POST and its response. Start with the example order or change the names, insert components and move them along the path. Keep the client first and at least one worker. The path accepts two to six components. Each component after the client can wait up to three seconds. Choose a response, then play, step or scrub to see the return path.
 
+Drag an illustration from the palette to insert a component or drag one on the path to move it. On a keyboard, focus a palette item or a movable component, use the arrow keys to preview a position, then press Enter or Space to place it. Escape cancels placement. You can also select a component and use the insert and move buttons.
+
+Choose **Set baseline** to keep a reference before editing. **Worker +1 s** and **HTTP 503** automatically capture the starting sketch if needed. Try **Worker +1 s** on the order example and choose **Play both**. Select **+1,000 ms wait** to jump into the extra second. At 3.4 seconds the baseline has left the worker while the edited request is still in its 1,600 ms wait. Choose **Restore baseline**, then **HTTP 503** to change the response alone. Playback time includes animated travel. Waits and responses are programmed examples. The comparison measures no live latency.
+
 **Download model** exports a native `.seeruntime.json` file. **Review in Library** opens the local preview and **Edit sketch** returns to the editor. An unchanged sketch export can be imported and edited again. Documents with other content continue to use the native viewer. The editor does not send a request to a server or record real traffic.
 
-Download a copy before leaving the tab. Drafts are held in memory during editing. Where an account service is available, signing in from review temporarily stages the validated model in the same tab for up to ten minutes. Saving to the selected workspace requires an explicit save.
+The file contains the current request only. **Saved in tab** means this browser tab holds a local copy of the sketch and its comparison baseline that expires 24 hours after the last edit. Reload the editor and choose **Restore** or **Discard**. Each workspace keeps its own copy. Signing in moves a guest copy to your account. Signing out or the end of your sign-in session removes your account's copies. Imported files and private Library records are excluded. If **Unsaved** appears, download the model before leaving. Download a copy before closing the tab or changing devices.
+
+Where an account service is available, signing in from review temporarily stages the validated model in the same tab for up to ten minutes. Saving to the selected workspace requires an explicit save.
 
 ## Native architecture documents
 
