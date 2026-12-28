@@ -1,0 +1,143 @@
+{
+  "format": "seeruntime-native-model",
+  "schemaVersion": 1,
+  "model": {
+    "id": "example-request",
+    "name": "Example request",
+    "project": "Example project",
+    "host": "Illustrative only",
+    "stage": "Prototype",
+    "kind": "workers",
+    "lanes": [
+      "Worker"
+    ],
+    "summary": "An authored example: a client sends a request, a worker processes it, and the client receives a response.",
+    "current": "Two illustrative components and an explicit request/response path.",
+    "proposal": "Replace the example with your approved system description.",
+    "decision": "No system or deployment has been verified.",
+    "notes": "Synthetic teaching data. The processing delay and response status are authored assumptions, not measurements. No external dependencies or sources are required.",
+    "sources": [],
+    "graph": {
+      "version": 1,
+      "title": "Example request",
+      "nodes": [
+        {
+          "id": "client",
+          "label": "Client",
+          "subtitle": "Request source",
+          "description": "An illustrative client, not a real account or service.",
+          "kind": "source",
+          "position": [
+            -6,
+            0
+          ],
+          "size": [
+            3,
+            2
+          ],
+          "color": "#89abcd"
+        },
+        {
+          "id": "worker",
+          "label": "Worker",
+          "subtitle": "Request handler",
+          "description": "An illustrative worker. Its behavior is authored for this example.",
+          "kind": "worker",
+          "position": [
+            6,
+            0
+          ],
+          "size": [
+            3,
+            2
+          ],
+          "color": "#9dcf9b"
+        }
+      ],
+      "edges": [
+        {
+          "from": "client",
+          "to": "worker",
+          "kind": "request"
+        },
+        {
+          "from": "worker",
+          "to": "client",
+          "kind": "response"
+        }
+      ],
+      "pools": [
+        {
+          "label": "Worker",
+          "nodes": [
+            "worker"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "lane": 0,
+          "nodes": [
+            "client",
+            "worker"
+          ]
+        }
+      ],
+      "traces": [],
+      "flows": [
+        {
+          "id": "example",
+          "label": "Example request",
+          "method": "POST",
+          "color": "#89abcd",
+          "description": "Authored request, processing delay and response; not a captured trace.",
+          "variants": [
+            {
+              "phases": [
+                {
+                  "id": "request",
+                  "label": "Send request",
+                  "kind": "request",
+                  "nodes": [
+                    "client",
+                    "worker"
+                  ],
+                  "after": [],
+                  "category": "process"
+                },
+                {
+                  "id": "process",
+                  "label": "Process",
+                  "kind": "wait",
+                  "nodes": [
+                    "worker"
+                  ],
+                  "after": [
+                    "request"
+                  ],
+                  "durationMs": 500
+                },
+                {
+                  "id": "response",
+                  "label": "Return response",
+                  "kind": "response",
+                  "nodes": [
+                    "worker",
+                    "client"
+                  ],
+                  "after": [
+                    "process"
+                  ],
+                  "status": 200
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "kind": "manual"
+  }
+}
